@@ -1,0 +1,132 @@
+Langkah di Proxmox
+-Indonesia (bahasa)
+-Hotname. : ukktkj.siswa 06.local
+-IP Address: 192.168.6.4/29
+-Gateway    : 192.168.6.1
+-DNS             :  8.8.8.8
+-login            : root
+-Password  : 12345678
+-Cek              : ip a
+Jika gabisa ketika upload iso, ganti prosesor quemu64 di hardware, clone
+web-6 dan db-6 
+IP Mikrotik
+1.IP Adress:
+172.16.100.6/24        : Ether 1
+q192.168.6.1/29        : Ether 3
+192.168.100.1/24      : Ether 2
+2.DHCP Server:
+DHCP Setup                :  Ether 2
+3.Firewall:
+- Nat -> General -> Chain: srcnat 
+Out Interfaces         : Ether 1
+Action                          : masquerade
+- Nat -> General -> Chain: dst-nat
+Dst Address              : 172.16.100.6
+Protokol                      :6
+Dst Port                       : 9090    
+Action                          : dst-nat
+To Address                 : 192.168.6.2   
+To Ports                       : 80                                     
+4. DNS:
+8.8.8.8 & 1.1.1.1  Allow ramote✅
+5. Router
++ -> Gateway            : 172.16.100.254
+6. New Terminal:
+ping 8.8.8.8, ping 1.1.1.1, ping google.com.id
+
+Internet Protocol Pc 3 
+General:
+IP address               : 172.16.100.106   
+Subnet mask          : 255.255.255.0
+Default gateway    : 171.16.100.254
+DNS                             : 8.8.8.8
+                                       : 1.1.1.1
+
+Setting Putty db-6
+192.168.6.3
+-sudo su -> password 
+-apt update
+-apt install mariadb-server  -y
+-nano  /etc/mysql/mariadb.conf.d/50-server.cnf
+→ Ganti  bind -address (tulisan Putih) manjadi 0.0.0.0 ctrl x → y → enter
+-systemctl restart mariadb
+-mysql
+-CREATE DATABASE moodle DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+-CREATE USER  'dhina'@'%'  IDENTIFIED BY  '123';
+-GRANT ALL PRIVILEGES ON moodle.*  TO  'dhina'@'%';
+-FLUSH PRIVILEGES;
+-EXIT;
+
+Setting Putty web-6
+Host name : 192.168.6.2
+Login        : dhina
+Password   : 123
+-sudo su -> pw
+-apt update
+-apt install apache2  -y
+-apt install php php-{cli,mysql,gd,xml,curl,mbstring,intl,zip,soap,bcmath} -y
+- cd /var/www/html/
+- wget https://download.moodle.org/download.php/direct/stable405/moodle-latest-405.tgz
+-tar -zxvf moodle-latest-405.tgz
+-mkdir /var/www/moodledata
+- chown -R www-data:www-data /var/www/moodledata/
+- chmod -R 777 /var/www/moodledata/
+- chown -R www-data:www-data moodle
+- chmod -R 777 moodle
+- nano /etc/php/8.3/apache2/php.ini
+Cari (ctrl w): max_input_vars  hilangkan ; ganti 5000
+-systemctl restart apache2
+
+Masuk Chrome: 192.168.6.2/moodle
+- next -> next
+-Type : Mariadb → next
+-Database host : 192.168.6.3
+-Database user : dhina
+-Database pw   : 123
+-Database port :  3306 -> continue 
+General:
+-Username   : erdhinaagustin 
+-Password    : @Admin123
+-First name   : erdhina
+-Last name   : agustin
+-Email         : ukktkj@siswa6.local
+-Select        : Indonesia 
+-Time zone  : Asia/Jakarta
+New Setting:
+-Full size name : LMS-Moodle UKK SMK Paket 2
+-Short name    : LMS
+-Site home      : SELAMAT DATANG DI LMS PAKET 2 ERDHINA 
+CONTINUE 
+-Support email   : ukktkj@siswa6.local
+Kembali ke Putty:
+-nano /var/www/html/moodle/config.php
+Rubah wwwroot hapus ; titik koma depan
+yang belakang diganti:
+‘http://’ .  $_SERVER[‘HTTP_HOST’] . ‘/moodle’;
+Ctrl x -> y -> enter
+-systemctl restart apache2 
+-lalu buka di ext-client 172.16.100.6/moodle
+SELESAI.
+
+
+
+
+
+
+
+
+
+
+Cek IP Proxmox dichrome:
+192.168.6.4:8006
+Cak moodle di Chrome
+172.16.100.6:9090/moodle (ext-client)
+192.168.6.2/moodle (int-client)
+Cak Apache
+192.168.6.2 (int-client)
+172.16.100.6:9090 (ext-client)
+Host Name Putty
+192.168.6.2
+192.168.6.3
+
+
